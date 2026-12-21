@@ -18,6 +18,7 @@ fi
 TMP_DIR=""
 cleanup() {
   if [ -n "$TMP_DIR" ] && [ -d "$TMP_DIR" ]; then
+    chmod -R u+rwX "$TMP_DIR" 2>/dev/null || true
     rm -rf "$TMP_DIR"
   fi
 }
@@ -174,6 +175,10 @@ echo "[OK] Installed Layer 1 (ZZZ_SteamDeck60_P.pak + Engine/DeviceProfiles/Scal
 WIN64="$GAME_DIR/SWZeroCompany/Binaries/Win64"
 L2_WIN64="$PAYLOAD_DIR/Layer2_Runtime_Optimizer/GameDir/SWZeroCompany/Binaries/Win64"
 if [ -d "$L2_WIN64" ]; then
+  if [ -d "$WIN64/ue4ss" ]; then
+    chmod -R u+rwX "$WIN64/ue4ss" 2>/dev/null || true
+  fi
+  chmod -R u+rwX "$L2_WIN64" 2>/dev/null || true
   cp -rn "$L2_WIN64/." "$WIN64/" || true
   # Always update core Layer 2 runtime files cleanly
   cp -f "$L2_WIN64/dwmapi.dll" "$WIN64/dwmapi.dll"
