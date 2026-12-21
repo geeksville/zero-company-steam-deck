@@ -1,4 +1,4 @@
--- SWZC_DeckOptimizer v1.3
+-- SWZC_DeckOptimizer v1.3.1
 -- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck (60 FPS target).
 -- Crisp 100% native 1280x800 rendering, full-rate smooth camera/unit movement, one-shot SkyLight recapture + lightweight SSAO.
 -- Runs ONLY on map transitions (never runs heavy FindAllOf sweeps during active gameplay -> ZERO periodic hitches!).
@@ -96,8 +96,8 @@ local function apply_runtime_cvars(world)
         "r.MinScreenRadiusForLights 0.06",
         "r.ViewDistanceScale 0.5",
         "r.StaticMeshLODDistanceScale 3.0",
-        "r.SkeletalMeshLODBias 2",
-        "r.SkeletalMeshLODRadiusScale 0.45",
+        "r.SkeletalMeshLODBias 0",
+        "r.SkeletalMeshLODRadiusScale 0.55",
         "r.LandscapeLODDistributionScale 0.35",
         "foliage.DensityScale 0.25",
         "grass.DensityScale 0.15",
@@ -166,7 +166,9 @@ local function optimize_scene(world, wname, reason)
         end
     end
 
-    -- 2. SkeletalMeshComponents: URO (smoothly interpolated by UE) + disable cloth + OnlyTickPoseWhenRendered + fixed bounds
+    -- 2. SkeletalMeshComponents: URO (smoothly interpolated by UE) + disable cloth + OnlyTickPoseWhenRendered
+    --    NOTE: Do NOT set bComponentUseFixedSkelBounds=true — fixed bounds cause close-up over-the-shoulder aiming
+    --    cameras to frustum-cull the shooter's body while stepping out of cover!
     local sk_n = 0
     for _, s in ipairs(FindAllOf("SkeletalMeshComponent") or {}) do
         if s:IsValid() then
@@ -174,7 +176,6 @@ local function optimize_scene(world, wname, reason)
                 s.bEnableUpdateRateOptimizations = true
                 s.bDisableClothSimulation = true
                 s.VisibilityBasedAnimTickOption = 3
-                s.bComponentUseFixedSkelBounds = true
                 sk_n = sk_n + 1
             end)
         end
@@ -307,4 +308,4 @@ LoopAsync(2000, function()
     return false
 end)
 
-log("v1.3 loaded (native 800p crisp visuals, smooth full-rate camera, one-shot SkyLight + SSAO L1).")
+log("v1.3.1 loaded (native 800p crisp visuals, smooth full-rate camera, fixed aiming bounds, one-shot SkyLight + SSAO L1).")
