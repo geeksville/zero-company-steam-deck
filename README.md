@@ -1,6 +1,6 @@
-# Star Wars: Zero Company — Steam Deck OLED 90 Hz / 45→90 FPS Mod (v1.5)
+# Star Wars: Zero Company — Steam Deck Native 800p 45 FPS / OLED 90 Hz Mod (v1.5.1)
 
-Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run at **crisp 100% native `1280×800` (~40–45 FPS base)** + **AMD FSR 3.1 Frame Generation (80–90 FPS output on 90 Hz OLED Steam Deck)** — with buttery-smooth full-rate camera motion, grounded SSAO + one-shot SkyLight bounce, and zero compromise to its Clone Wars visual style or UI legibility.
+Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run smoothly at **crisp 100% native `1280×800` (~40–45 FPS)** on Steam Deck — with buttery-smooth full-rate camera motion, grounded SSAO + one-shot SkyLight bounce, and zero compromise to its Clone Wars visual style or UI legibility. Pair with a **45 FPS / 90 Hz** OLED lock (exact 2:1 cadence) or Vulkan-layer **`lsfg-vk` / Decky Lossless Scaling** for stutter-free 90 FPS frame generation.
 
 > **Note:** This v1.3 two-layer optimization stack supersedes the earlier `WindowsEngine.ini` + `Scalability.ini` lighting-only overlay. If you installed the older version, `install.sh` automatically archives `WindowsEngine.ini` and upgrades you cleanly.
 
@@ -24,9 +24,9 @@ Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `2
    ```
    *(Layer 1 works even without this launch option, but adding it activates **Layer 2** for the full 2.5× CPU speedup and one-shot SkyLight recapture.)*
 4. **Recommended SteamOS Quick Access (`...`) Settings (OLED 90 Hz):**
-   - **Refresh Rate / Frame Limit:** `90 Hz / 90 FPS` (or `45 FPS` cap if you disable Frame Gen)
+   - **Refresh Rate / Frame Limit:** `45 FPS / 90 Hz` (exact 2:1 frame pacing), or `90 Hz` with Vulkan-layer `lsfg-vk` / Decky Lossless Scaling *(in-game DX12 FSR Frame Gen is intentionally kept Off because AMD's DX12 swapchain proxy desyncs under VKD3D-Proton/Gamescope)*
    - **TDP Limit:** Off (`15W` auto)
-   - **Scaling Filter:** `Linear` (v1.5 renders natively at `1280×800` via FSR Native AA)
+   - **Scaling Filter:** `Linear` (v1.5.1 renders natively at `1280×800`)
 
 ---
 
