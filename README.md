@@ -9,26 +9,32 @@ Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `2
 ## Install Entirely on Steam Deck (1 Command)
 
 1. **Launch *Star Wars: Zero Company* once** on your Steam Deck to the main menu, then quit (this creates the Proton prefix `compatdata/2075800`).
-2. *(For 2× Vulkan Frame Gen on OLED 90 Hz)* Install **Lossless Scaling** on Steam, then open **Lossless Scaling → Properties → Betas** and select the **`lsfg-vk`** branch so Steam downloads `lsfg-vk.dll`.
-3. Switch to **Desktop Mode** (`STEAM` → **Power** → **Switch to Desktop**), open **Konsole**, and run:
-   ```bash
-   curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash
-   ```
-   *(Auto-detects internal SSD & microSD Steam libraries, backs up your original `.ini` files to `*.orig.bak`, patches `GameUserSettings.ini` in place so your personal settings stay untouched, installs Layer 1 + Layer 2, and installs + auto-configures `lsfg-vk 2.0.0` in `~/.local` & `~/.config/lsfg-vk/conf.toml` without `sudo`.)*
-   - If your game is installed in an unusual location, pass the folder path:
-     ```bash
-     curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash -s -- "/path/to/Star Wars Zero Company"
-     ```
-4. Return to **Gaming Mode** → **Star Wars: Zero Company** → gear icon (**Properties**) → **General** → **Launch Options**, and paste:
-   ```text
-   WINEDLLOVERRIDES="dwmapi=n,b" ENABLE_GAMESCOPE_WSI=0 DXVK_HDR=0 %command%
-   ```
-   - `WINEDLLOVERRIDES="dwmapi=n,b"` enables **Layer 2** (2.5× CPU speedup + one-shot SkyLight recapture).
-   - `ENABLE_GAMESCOPE_WSI=0 DXVK_HDR=0` ensures stutter-free **`lsfg-vk` 2× Vulkan Frame Generation** inside Steam Deck Gaming Mode. *(Tip: prepend `DISABLE_LSFGVK=1` anytime to compare native 40–45 FPS vs 2×!)*
-5. **Recommended SteamOS Quick Access (`...`) Settings (OLED 90 Hz):**
-   - **Refresh Rate / Frame Limit:** `90 FPS / 90 Hz` (or **Disable Frame Limit**) when using `lsfg-vk` 2× — or `45 FPS / 90 Hz` if playing native without frame gen *(in-game DX12 FSR4 Frame Gen is intentionally kept Off because AMD's DX12 swapchain proxy desyncs under VKD3D-Proton/Gamescope)*.
-   - **TDP Limit:** Off (`15W` auto)
-   - **Scaling Filter:** `Linear` (`v1.6` renders natively at `1280×800`, including 100% full-res holograms)
+2. Switch to **Desktop Mode** (`STEAM` → **Power** → **Switch to Desktop**), open **Konsole**, and pick **Option A** (with 2× Vulkan Frame Gen, ~60 FPS on Deck OLED) or **Option B** (native only, no Lossless Scaling required):
+
+### Option A — With Vulkan Frame Gen (`lsfg-vk 2×`, Recommended for Steam Deck OLED)
+- Prerequisite: Install **Lossless Scaling** on Steam, then open **Lossless Scaling → Properties → Betas** and select the **`lsfg-vk`** branch so Steam downloads `lsfg-vk.dll`.
+- Run in **Konsole**:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash
+  ```
+- In Gaming Mode → **Star Wars: Zero Company → Properties → General → Launch Options**, set:
+  ```text
+  WINEDLLOVERRIDES="dwmapi=n,b" ENABLE_GAMESCOPE_WSI=0 DXVK_HDR=0 %command%
+  ```
+- **SteamOS Quick Access (`...`):** Set **Frame Limit** to **90 FPS / Disable Frame Limit**, **TDP Limit** Off, **Scaling Filter** `Linear`. *(Tip: prepend `DISABLE_LSFGVK=1` anytime to compare native vs 2×.)*
+
+### Option B — Native Only (No Frame Gen, No Lossless Scaling Required)
+- Run in **Konsole** *(also cleanly removes any previous Zero Company `lsfg-vk` profile while keeping other games untouched)*:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install_no_framegen.sh | bash
+  ```
+- In Gaming Mode → **Star Wars: Zero Company → Properties → General → Launch Options**, set:
+  ```text
+  WINEDLLOVERRIDES="dwmapi=n,b" %command%
+  ```
+- **SteamOS Quick Access (`...`):** Set **Frame Limit** to **30 FPS / 90 Hz** (or **40 FPS / 80 Hz**), **TDP Limit** Off, **Scaling Filter** `Linear`.
+
+*(Both installers auto-detect internal SSD & microSD Steam libraries, back up original `.ini` files to `*.orig.bak`, and patch `GameUserSettings.ini` in place. For non-standard library paths, append `| bash -s -- "/path/to/Star Wars Zero Company"`.)*
 
 ---
 

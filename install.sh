@@ -1,14 +1,32 @@
 #!/usr/bin/env bash
-# Star Wars: Zero Company - Steam Deck OLED 90 Hz Optimization Mod Installer (v1.8)
+# Star Wars: Zero Company - Steam Deck Optimization Mod Installer (v1.8)
 # Works standalone via:
 #   curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash
+# Without Vulkan Frame Generation (no Lossless Scaling required):
+#   curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install_no_framegen.sh | bash
+#   (or: curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash -s -- --no-framegen)
 # Or from a local clone / extracted release folder:
-#   ./install.sh ["/optional/path/to/Star Wars Zero Company"]
+#   ./install.sh [--no-framegen] ["/optional/path/to/Star Wars Zero Company"]
 set -euo pipefail
 
 APPID="2075800"
 REPO="leviritchie/zero-company-steam-deck"
 RELEASE_ZIP_URL="https://github.com/${REPO}/releases/latest/download/SWZeroCompany_SteamDeck60.zip"
+
+NO_FRAMEGEN="${NO_FRAMEGEN:-0}"
+GAME_DIR=""
+for arg in "$@"; do
+  case "$arg" in
+    --no-framegen|--no-fg)
+      NO_FRAMEGEN="1"
+      ;;
+    *)
+      if [ -z "$GAME_DIR" ]; then
+        GAME_DIR="$arg"
+      fi
+      ;;
+  esac
+done
 
 SCRIPT_DIR=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
@@ -43,7 +61,6 @@ if [ -z "$PAYLOAD_DIR" ] \
 fi
 
 # Auto-detect Steam library containing Star Wars Zero Company (internal SSD + microSD)
-GAME_DIR="${1:-}"
 if [ -z "$GAME_DIR" ]; then
   shopt -s nullglob
   CANDIDATES=(
@@ -216,7 +233,79 @@ LSFG_DLL_PATH=""
 LSFG_URL="https://builds.lsfg-vk.dev/lsfg-vk-2.0.0.tar.xz"
 LSFG_SHA256="08bdbdf373a111022df87dac7aa87e3b564bb841f961552e3ca85fea12b5aa74"
 
-if [ "$(uname -m)" = "x86_64" ]; then
+if [ "$NO_FRAMEGEN" = "1" ]; then
+  echo ""
+  echo "Skipping Vulkan Frame Generation (--no-framegen)."
+  # If a Zero Company lsfg-vk profile was previously installed, remove only that profile (keep other games intact)
+  LSFG_CONF="$HOME/.config/lsfg-vk/conf.toml"
+  if [ -f "$LSFG_CONF" ]; then
+    python3 - "$LSFG_CONF" "$APPID" <<'PYEOF'
+import json, sys
+from pathlib import Path
+
+conf_path = Path(sys.argv[1])
+appid = sys.argv[2]
+
+try:
+    import tomllib
+except ImportError:
+    sys.exit(0)
+
+def toml_val(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False).replace("\x7f", "\\u007f")
+    if isinstance(v, list):
+        return "[ " + ", ".join(toml_val(x) for x in v) + " ]"
+    return str(v)
+
+try:
+    parsed = tomllib.loads(conf_path.read_text(encoding="utf-8", errors="ignore"))
+except Exception:
+    sys.exit(0)
+
+if parsed.get("version") != 2:
+    sys.exit(0)
+
+g = parsed.get("global", {})
+kept = []
+removed = False
+for p in parsed.get("profile", []):
+    ai = p.get("active_in", [])
+    if isinstance(ai, str):
+        ai = [ai]
+    ai = [str(x) for x in ai if str(x)]
+    if ai == [appid]:
+        removed = True
+        continue
+    kept.append((p, ai))
+
+if not removed:
+    sys.exit(0)
+
+lines = ["version = 2", "", "[global]"]
+if g.get("dll"):
+    lines.append(f"dll = {toml_val(str(g['dll']))}")
+lines.append(f"allow_fp16 = {toml_val(bool(g.get('allow_fp16', True)))}")
+for p, ai in kept:
+    lines.extend(["", "[[profile]]", f"name = {toml_val(str(p.get('name', '')))}"])
+    if ai:
+        lines.append(f"active_in = {toml_val(ai)}")
+    lines.extend([
+        f"pacing_mode = {toml_val(str(p.get('pacing_mode', 'vsync')))}",
+        f"multiplier = {int(p.get('multiplier', 2))}",
+        f"flow_scale = {float(p.get('flow_scale', 0.8))}",
+        f"performance_mode = {toml_val(bool(p.get('performance_mode', False)))}",
+        f"override_present_mode = {toml_val(bool(p.get('override_present_mode', True)))}",
+        f"preserve_swapchain_image_count = {toml_val(bool(p.get('preserve_swapchain_image_count', False)))}",
+    ])
+
+conf_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("[OK] Removed previous Star Wars: Zero Company profile from ~/.config/lsfg-vk/conf.toml")
+PYEOF
+  fi
+elif [ "$(uname -m)" = "x86_64" ]; then
   echo ""
   echo "Configuring Vulkan Frame Generation (lsfg-vk 2.0.0 for Steam Deck OLED 90 Hz)..."
   LSFG_LAYER_OK=0
@@ -445,7 +534,11 @@ fi
 
 echo ""
 echo "=================================================================="
-echo "INSTALLATION COMPLETE! (v1.8 - Native 800p + Full-Rate VFX/Cinematics/Holograms + Stylized Lighting + lsfg-vk 2x)"
+if [ "$NO_FRAMEGEN" = "1" ]; then
+  echo "INSTALLATION COMPLETE! (v1.8 - Native 800p, No Frame Gen)"
+else
+  echo "INSTALLATION COMPLETE! (v1.8 - Native 800p + Full-Rate VFX/Cinematics/Holograms + Stylized Lighting + lsfg-vk 2x)"
+fi
 echo ""
 echo "FINAL STEP - In Steam -> Star Wars: Zero Company -> Properties ->"
 echo "General -> Launch Options, set:"
@@ -471,5 +564,8 @@ if [ "$LSFG_STATUS" = "ok" ]; then
   echo "  Tip: Add DISABLE_LSFGVK=1 to Launch Options anytime to compare native vs 2x."
 else
   echo '  WINEDLLOVERRIDES="dwmapi=n,b" %command%'
+  echo ""
+  echo "  (Native 1280x800, no frame gen. Recommended SteamOS Quick Access '...'"
+  echo "   Frame Limit: 30 FPS / 90 Hz or 40 FPS / 80 Hz for locked pacing.)"
 fi
 echo "=================================================================="
