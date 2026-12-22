@@ -1,32 +1,34 @@
-# Star Wars: Zero Company — Steam Deck Native 800p 45 FPS / OLED 90 Hz Mod (v1.5.1)
+# Star Wars: Zero Company — Steam Deck OLED 90 Hz Optimization Mod (v1.6)
 
-Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run smoothly at **crisp 100% native `1280×800` (~40–45 FPS)** on Steam Deck — with buttery-smooth full-rate camera motion, grounded SSAO + one-shot SkyLight bounce, and zero compromise to its Clone Wars visual style or UI legibility. Pair with a **45 FPS / 90 Hz** OLED lock (exact 2:1 cadence) or Vulkan-layer **`lsfg-vk` / Decky Lossless Scaling** for stutter-free 90 FPS frame generation.
+Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run smoothly at **crisp 100% native `1280×800` (~40–45 FPS)** on Steam Deck — with full-resolution movement holograms & holographic UI, buttery-smooth full-rate camera motion, grounded SSAO + one-shot SkyLight bounce, and automatic Vulkan-layer **`lsfg-vk 2.0.0`** setup for stutter-free **2× Frame Generation (~80–90 FPS on Steam Deck OLED)** using your Steam copy of **Lossless Scaling**.
 
-> **Note:** This v1.3 two-layer optimization stack supersedes the earlier `WindowsEngine.ini` + `Scalability.ini` lighting-only overlay. If you installed the older version, `install.sh` automatically archives `WindowsEngine.ini` and upgrades you cleanly.
+> **Note:** This two-layer optimization stack supersedes the earlier `WindowsEngine.ini` + `Scalability.ini` lighting-only overlay. If you installed the older version, `install.sh` automatically archives `WindowsEngine.ini` and upgrades you cleanly.
 
 ---
 
 ## Install Entirely on Steam Deck (1 Command)
 
 1. **Launch *Star Wars: Zero Company* once** on your Steam Deck to the main menu, then quit (this creates the Proton prefix `compatdata/2075800`).
-2. Switch to **Desktop Mode** (`STEAM` → **Power** → **Switch to Desktop**), open **Konsole**, and run:
+2. *(For 2× Vulkan Frame Gen on OLED 90 Hz)* Install **Lossless Scaling** on Steam, then open **Lossless Scaling → Properties → Betas** and select the **`lsfg-vk`** branch so Steam downloads `lsfg-vk.dll`.
+3. Switch to **Desktop Mode** (`STEAM` → **Power** → **Switch to Desktop**), open **Konsole**, and run:
    ```bash
    curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash
    ```
-   *(Auto-detects both internal SSD and microSD Steam libraries, backs up your original `.ini` files to `*.orig.bak`, patches `GameUserSettings.ini` in place so your audio/subtitle/difficulty settings stay untouched, and installs both Layer 1 and Layer 2.)*
+   *(Auto-detects internal SSD & microSD Steam libraries, backs up your original `.ini` files to `*.orig.bak`, patches `GameUserSettings.ini` in place so your personal settings stay untouched, installs Layer 1 + Layer 2, and installs + auto-configures `lsfg-vk 2.0.0` in `~/.local` & `~/.config/lsfg-vk/conf.toml` without `sudo`.)*
    - If your game is installed in an unusual location, pass the folder path:
      ```bash
      curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash -s -- "/path/to/Star Wars Zero Company"
      ```
-3. Return to **Gaming Mode** → **Star Wars: Zero Company** → gear icon (**Properties**) → **General** → **Launch Options**, and paste:
+4. Return to **Gaming Mode** → **Star Wars: Zero Company** → gear icon (**Properties**) → **General** → **Launch Options**, and paste:
    ```text
-   WINEDLLOVERRIDES="dwmapi=n,b" %command%
+   WINEDLLOVERRIDES="dwmapi=n,b" ENABLE_GAMESCOPE_WSI=0 DXVK_HDR=0 %command%
    ```
-   *(Layer 1 works even without this launch option, but adding it activates **Layer 2** for the full 2.5× CPU speedup and one-shot SkyLight recapture.)*
-4. **Recommended SteamOS Quick Access (`...`) Settings (OLED 90 Hz):**
-   - **Refresh Rate / Frame Limit:** `45 FPS / 90 Hz` (exact 2:1 frame pacing), or `90 Hz` with Vulkan-layer `lsfg-vk` / Decky Lossless Scaling *(in-game DX12 FSR Frame Gen is intentionally kept Off because AMD's DX12 swapchain proxy desyncs under VKD3D-Proton/Gamescope)*
+   - `WINEDLLOVERRIDES="dwmapi=n,b"` enables **Layer 2** (2.5× CPU speedup + one-shot SkyLight recapture).
+   - `ENABLE_GAMESCOPE_WSI=0 DXVK_HDR=0` ensures stutter-free **`lsfg-vk` 2× Vulkan Frame Generation** inside Steam Deck Gaming Mode. *(Tip: prepend `DISABLE_LSFGVK=1` anytime to compare native 40–45 FPS vs 2×!)*
+5. **Recommended SteamOS Quick Access (`...`) Settings (OLED 90 Hz):**
+   - **Refresh Rate / Frame Limit:** `90 FPS / 90 Hz` (or **Disable Frame Limit**) when using `lsfg-vk` 2× — or `45 FPS / 90 Hz` if playing native without frame gen *(in-game DX12 FSR4 Frame Gen is intentionally kept Off because AMD's DX12 swapchain proxy desyncs under VKD3D-Proton/Gamescope)*.
    - **TDP Limit:** Off (`15W` auto)
-   - **Scaling Filter:** `Linear` (v1.5.1 renders natively at `1280×800`)
+   - **Scaling Filter:** `Linear` (`v1.6` renders natively at `1280×800`, including 100% full-res holograms)
 
 ---
 
@@ -36,7 +38,7 @@ In Steam Deck **Konsole** (Desktop Mode):
 ```bash
 curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/uninstall.sh | bash
 ```
-Then clear `WINEDLLOVERRIDES="dwmapi=n,b" %command%` from Steam Launch Options. All backed-up `.ini` files are restored automatically.
+Then clear `WINEDLLOVERRIDES="dwmapi=n,b" ENABLE_GAMESCOPE_WSI=0 DXVK_HDR=0 %command%` from Steam Launch Options. All backed-up `.ini` files are restored automatically and the `Star Wars: Zero Company` profile is cleanly removed from `~/.config/lsfg-vk/conf.toml` (leaving other games untouched).
 
 ---
 
@@ -99,7 +101,7 @@ Measured on **i5-11600K** (full 6c/12t + **4c/8t pinned** to match Steam Deck CP
 
 - **Verify Layer 2 loaded under Proton:** Open `<game dir>/SWZeroCompany/Binaries/Win64/ue4ss/UE4SS.log` in Desktop Mode and confirm:
   ```text
-  [SWZC_DeckOptimizer] v1.3 loaded (native 800p crisp visuals, smooth full-rate camera, one-shot SkyLight + SSAO L1).
+  [SWZC_DeckOptimizer] v1.6 loaded (100% native 800p, full-res holograms, DX12 FG off for Vulkan lsfg-vk 2x, one-shot SkyLight + SSAO L1).
   ```
 - **Need extra GPU / battery headroom on heavy missions?** Edit `r.ScreenPercentage` from `100` to `85` (and `r.TemporalAA.Upsampling` to `1`) in `<game dir>/SWZeroCompany/Binaries/Win64/ue4ss/Mods/SWZC_DeckOptimizer/Scripts/main.lua` (`1088×680` upscaled to `1280×800`, keeping UI 100% native).
 - **Credits:** Uses the open-source [RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) runtime (`MIT` license included in `Layer2_Runtime_Optimizer/.../ue4ss/LICENSE`), packaged in GitHub Releases so the git repository stays lightweight.

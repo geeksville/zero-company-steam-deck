@@ -81,6 +81,76 @@ if [ -d "$WIN64/ue4ss/Mods" ]; then
   fi
 fi
 
+# 4. Remove Star Wars: Zero Company profile from ~/.config/lsfg-vk/conf.toml (keep lsfg-vk & other games intact)
+LSFG_CONF="$HOME/.config/lsfg-vk/conf.toml"
+if [ -f "$LSFG_CONF" ]; then
+  python3 - "$LSFG_CONF" "$APPID" <<'PYEOF'
+import json, sys
+from pathlib import Path
+
+conf_path = Path(sys.argv[1])
+appid = sys.argv[2]
+
+try:
+    import tomllib
+except ImportError:
+    sys.exit(0)
+
+def toml_val(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False).replace("\x7f", "\\u007f")
+    if isinstance(v, list):
+        return "[ " + ", ".join(toml_val(x) for x in v) + " ]"
+    return str(v)
+
+try:
+    parsed = tomllib.loads(conf_path.read_text(encoding="utf-8", errors="ignore"))
+except Exception:
+    sys.exit(0)
+
+if parsed.get("version") != 2:
+    sys.exit(0)
+
+g = parsed.get("global", {})
+kept = []
+removed = False
+for p in parsed.get("profile", []):
+    ai = p.get("active_in", [])
+    if isinstance(ai, str):
+        ai = [ai]
+    ai = [str(x) for x in ai if str(x)]
+    if ai == [appid]:
+        removed = True
+        continue
+    kept.append((p, ai))
+
+if not removed:
+    sys.exit(0)
+
+lines = ["version = 2", "", "[global]"]
+if g.get("dll"):
+    lines.append(f"dll = {toml_val(str(g['dll']))}")
+lines.append(f"allow_fp16 = {toml_val(bool(g.get('allow_fp16', True)))}")
+for p, ai in kept:
+    lines.extend(["", "[[profile]]", f"name = {toml_val(str(p.get('name', '')))}"])
+    if ai:
+        lines.append(f"active_in = {toml_val(ai)}")
+    lines.extend([
+        f"pacing_mode = {toml_val(str(p.get('pacing_mode', 'vsync')))}",
+        f"multiplier = {int(p.get('multiplier', 2))}",
+        f"flow_scale = {float(p.get('flow_scale', 0.8))}",
+        f"performance_mode = {toml_val(bool(p.get('performance_mode', False)))}",
+        f"override_present_mode = {toml_val(bool(p.get('override_present_mode', True)))}",
+        f"preserve_swapchain_image_count = {toml_val(bool(p.get('preserve_swapchain_image_count', False)))}",
+    ])
+
+conf_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("[OK] Removed Star Wars: Zero Company profile from ~/.config/lsfg-vk/conf.toml")
+PYEOF
+fi
+
 echo ""
 echo "[OK] Uninstall complete!"
-echo "Remember to clear WINEDLLOVERRIDES from Steam -> Properties -> Launch Options."
+echo "Remember to clear WINEDLLOVERRIDES / ENABLE_GAMESCOPE_WSI / DXVK_HDR from Steam -> Properties -> Launch Options."

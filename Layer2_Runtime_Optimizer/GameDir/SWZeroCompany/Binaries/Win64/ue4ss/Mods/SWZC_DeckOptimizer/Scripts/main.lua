@@ -1,6 +1,6 @@
--- SWZC_DeckOptimizer v1.5.3
+-- SWZC_DeckOptimizer v1.6
 -- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck OLED (90 Hz).
--- FSR 4 Frame Gen with OverrideSwapChainDX12=1 + AllowAsyncWorkloads=0 + UIMode=1 + AntiLag2=0 at 100% Native 800p.
+-- Clean 100% Native 800p (40-45 FPS) + Full-Res Holograms (SeparateTranslucency=100%), designed for Vulkan lsfg-vk 2x Frame Gen.
 -- Runs ONLY on map transitions (never runs heavy FindAllOf sweeps during active gameplay -> ZERO periodic hitches!).
 
 local UEHelpers = require("UEHelpers")
@@ -68,7 +68,7 @@ local function apply_runtime_cvars(world, is_hub)
         "r.SceneColorFormat 3",
         "r.GBufferFormat 1",
         "r.SeparateTranslucency 1",
-        "r.SeparateTranslucencyScreenPercentage 40",
+        "r.SeparateTranslucencyScreenPercentage 100",
         "r.TranslucencyLightingVolumeDim 4",
         "r.AmbientOcclusionLevels 1",
         "r.AmbientOcclusionMaxQuality 50",
@@ -76,21 +76,14 @@ local function apply_runtime_cvars(world, is_hub)
         "r.AmbientOcclusionRadiusScale 1.0",
         "r.AmbientOcclusionStaticFraction 0",
         "r.BloomQuality 1",
-        "r.Bloom.ScreenPercentage 25",
+        "r.Bloom.ScreenPercentage 50",
         "r.DepthOfFieldQuality 0",
         "r.MotionBlurQuality 0",
         "r.LensFlareQuality 0",
         "r.SceneColorFringeQuality 0",
         "r.DynamicRes.OperationMode 0",
-        "r.FidelityFX.FSR.Enabled 1",
-        "r.FidelityFX.FSR.QualityMode 0",
-        "r.FidelityFX.FSR.Sharpness 0.5",
-        "r.FidelityFX.FSR.AdjustMipBias 1",
-        "r.FidelityFX.FI.Enabled 1",
-        "r.FidelityFX.FI.AllowAsyncWorkloads 0",
-        "r.FidelityFX.FI.UIMode 1",
-        "r.FidelityFX.FI.ModifySlateDeltaTime 0",
-        "r.FidelityFX.FI.UpdateGlobalFrameTime 1",
+        "r.FidelityFX.FSR.Enabled 0",
+        "r.FidelityFX.FI.Enabled 0",
         "r.AMD.AntiLag2 0",
         "r.AntiAliasingMethod 2",
         "r.TemporalAA.Upsampling 0",
@@ -326,4 +319,4 @@ LoopAsync(2000, function()
     return false
 end)
 
-log("v1.5.3 loaded (100% native 800p + FSR4 Frame Gen: OverrideSwapChainDX12=1, Sync FI, UIMode=1, AntiLag2=0).")
+log("v1.6 loaded (100% native 800p, full-res holograms, DX12 FG off for Vulkan lsfg-vk 2x, one-shot SkyLight + SSAO L1).")
