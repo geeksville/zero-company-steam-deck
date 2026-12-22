@@ -9,14 +9,50 @@ local UEHelpers = require("UEHelpers")
 local MOD_NAME = "SWZC_DeckOptimizer"
 local optimized_world = ""
 local pending_passes = 0
+local logged_world_source = false
 
 local function log(msg)
     print(string.format("[%s] %s", MOD_NAME, tostring(msg)))
 end
 
+-- O(1) active UWorld lookup. Avoids UEHelpers.GetWorld(), which calls
+-- UEHelpers.GetPlayerController() -> FindAllOf("PlayerController") and triggers
+-- a full GUObjectArray linear scan (~150 ms GameThread hitch under FEX/Proton
+-- when bUseUObjectArrayCache=false) on every 2 s watcher tick.
 local function get_world()
-    local ok, w = pcall(function() return UEHelpers.GetWorld() end)
-    if ok and w and w:IsValid() then return w end
+    local ok_vp, w_vp = pcall(function()
+        local vp = UEHelpers.GetGameViewportClient()
+        if vp and vp:IsValid() then
+            local w = vp.World
+            if w and w:IsValid() then return w end
+        end
+        return nil
+    end)
+    if ok_vp and w_vp and w_vp:IsValid() then
+        if not logged_world_source then
+            logged_world_source = true
+            log("world watcher using O(1) Engine.GameViewport.World")
+        end
+        return w_vp
+    end
+
+    local ok_gi, w_gi = pcall(function()
+        local gi = UEHelpers.GetGameInstance()
+        if gi and gi:IsValid() then
+            local w = gi:GetWorld()
+            if w and w:IsValid() then return w end
+        end
+        return nil
+    end)
+    if ok_gi and w_gi and w_gi:IsValid() then
+        if not logged_world_source then
+            logged_world_source = true
+            log("world watcher using O(1) GameInstance:GetWorld()")
+        end
+        return w_gi
+    end
+
+    -- Startup fallback before Engine/GameInstance are ready
     local ok2, w2 = pcall(function() return FindFirstOf("World") end)
     if ok2 and w2 and w2:IsValid() then return w2 end
     return nil
