@@ -4,3 +4,7 @@
 *.pdb
 *.log
 *.zip
+
+# odin3 deploy cache (release zip, bundles)
+.cache/
+__pycache__/
