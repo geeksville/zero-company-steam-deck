@@ -72,5 +72,15 @@ fi
 $SUDO python3 "$SCRIPT_DIR/armada_tweaks.py" clear-env
 
 echo
+echo "== Removing UE5 background-worker thread tuner =="
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user disable --now swzc-thread-tuner.service 2>/dev/null || true
+  rm -f "$HOME/.config/systemd/user/swzc-thread-tuner.service"
+  systemctl --user daemon-reload 2>/dev/null || true
+fi
+rm -rf "$HOME/.local/share/zero-company-odin3"
+echo "[OK] Removed swzc-thread-tuner.service"
+
+echo
 echo "== Zero Company Option B removed from odin3 =="
 echo "- No lsfg-vk config existed to clean up (Option B never creates one)."

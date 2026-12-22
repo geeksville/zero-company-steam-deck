@@ -117,7 +117,23 @@ if ! check_launch_options; then
 fi
 
 echo
+echo "== Installing UE5 background-worker thread tuner (keeps Prime cores free) =="
+TUNER_DIR="$HOME/.local/share/zero-company-odin3"
+UNIT_DIR="$HOME/.config/systemd/user"
+mkdir -p "$TUNER_DIR" "$UNIT_DIR"
+install -m 0755 "$SCRIPT_DIR/thread_tuner.py" "$TUNER_DIR/thread_tuner.py"
+install -m 0644 "$SCRIPT_DIR/swzc-thread-tuner.service" "$UNIT_DIR/swzc-thread-tuner.service"
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload
+  systemctl --user enable --now swzc-thread-tuner.service
+  echo "[OK] Enabled and started user service swzc-thread-tuner.service"
+else
+  echo "NOTE: systemctl not found; run $TUNER_DIR/thread_tuner.py manually if needed."
+fi
+
+echo
 echo "== Zero Company Option B installed on odin3 =="
 echo "- Installed to: $GAME_DIR"
+echo "- Background-worker thread tuner: swzc-thread-tuner.service (pins UE5 Background Work off Prime cores)"
 echo "- No lsfg-vk profile was created; use Vela via the Decky plugin for frame gen."
 echo "- Start the game from Steam Game Mode as usual."

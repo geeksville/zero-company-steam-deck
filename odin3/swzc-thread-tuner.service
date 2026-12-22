@@ -1,0 +1,13 @@
+[Unit]
+Description=Star Wars Zero Company UE5 background-worker thread tuner (Odin 3)
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/zero-company-odin3/thread_tuner.py
+Restart=on-failure
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=default.target

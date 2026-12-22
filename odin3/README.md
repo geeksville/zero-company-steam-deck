@@ -52,10 +52,12 @@ release payload's `dwmapi.dll` + `ue4ss/UE4SS.dll`, or network access so
 - `compatdata/2075800/pfx/drive_c/users/steamuser/AppData/Local/SWZeroCompany/Saved/Config/Windows/{Engine,DeviceProfiles,Scalability}.ini`
 - `.../Saved/Config/Windows/GameUserSettings.ini` (patched in place; original saved as `GameUserSettings.ini.orig.bak`)
 - `/etc/armada/game-tweaks.json`: game `2075800` gets `env.WINEDLLOVERRIDES="dwmapi=n,b"` (once-only backup `game-tweaks.json.zero-company.bak`)
+- `~/.local/share/zero-company-odin3/thread_tuner.py` + user service `~/.config/systemd/user/swzc-thread-tuner.service` (unprivileged; dynamically detects Prime vs non-Prime CPUs and pins UE5's `Background Work` / `PSOPrecompilePo` / `BackgroundThrea` threads to non-Prime cores at `nice 15`, keeping the Prime cores free and cooler for `GameThread` and `RenderThread 0`)
 
 `uninstall_odin3.sh` restores the backed-up `GameUserSettings.ini`, removes the
-added configs / `ue4ss` runtime (when no other mods exist) and removes only the
-`dwmapi` token from the Armada game-tweaks env.
+added configs / `ue4ss` runtime (when no other mods exist), stops/removes
+`swzc-thread-tuner.service`, and removes only the `dwmapi` token from the
+Armada game-tweaks env.
 
 ## Verifying
 
