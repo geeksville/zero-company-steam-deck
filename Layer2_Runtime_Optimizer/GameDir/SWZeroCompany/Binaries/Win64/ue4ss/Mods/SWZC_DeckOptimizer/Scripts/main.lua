@@ -1,7 +1,7 @@
--- SWZC_DeckOptimizer v1.7
+-- SWZC_DeckOptimizer v1.8
 -- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck OLED (90 Hz).
--- Fixes hair/limb animation desyncs, restores non-Nanite pre-mission holograms, and upgrades character lighting
--- (Medium shading + half-res SSS + Capsule Shadows + full character light draw distances) while keeping 100% Native 800p + lsfg-vk 2x.
+-- Full-rate cinematics, Niagara VFX, weapon fire, Galaxy Map, hair/limbs, non-Nanite holograms, indoor spotlight
+-- character shadows, denoised SSAO, Medium shading + half-res SSS + Capsule Shadows, 100% Native 800p + lsfg-vk 2x.
 -- Runs ONLY on map transitions (never runs heavy FindAllOf sweeps during active gameplay -> ZERO periodic hitches!).
 
 local UEHelpers = require("UEHelpers")
@@ -48,10 +48,10 @@ local function apply_runtime_cvars(world, is_hub)
         "r.AllowPointLightCubemapShadows 0",
         "r.Shadow.PerObject 0",
         "r.Shadow.CacheWholeSceneShadows 1",
-        "r.Shadow.CachedShadowsCastFromMovablePrimitives 0",
+        "r.Shadow.CachedShadowsCastFromMovablePrimitives 1",
         "r.Shadow.CSMCaching 1",
         "r.Shadow.MaxNumPointShadowCacheUpdatesPerFrame 0",
-        "r.Shadow.MaxNumSpotShadowCacheUpdatesPerFrame 1",
+        "r.Shadow.MaxNumSpotShadowCacheUpdatesPerFrame 2",
         "r.Shadow.CSM.MaxCascades 1",
         "r.Shadow.MaxCSMResolution 768",
         "r.Shadow.MaxResolution 256",
@@ -83,10 +83,10 @@ local function apply_runtime_cvars(world, is_hub)
         "r.GBufferFormat 1",
         "r.SeparateTranslucency 1",
         "r.SeparateTranslucencyScreenPercentage 100",
-        "r.TranslucencyLightingVolumeDim 4",
+        "r.TranslucencyLightingVolumeDim 16",
         "r.AmbientOcclusionLevels 1",
         "r.AmbientOcclusionMaxQuality 65",
-        "r.AmbientOcclusion.Denoiser 0",
+        "r.AmbientOcclusion.Denoiser 1",
         "r.AmbientOcclusionRadiusScale 1.2",
         "r.AmbientOcclusionStaticFraction 0",
         "r.BloomQuality 1",
@@ -113,11 +113,11 @@ local function apply_runtime_cvars(world, is_hub)
         "r.EarlyZPassMovable 0",
         "r.HZBOcclusion 0",
         "r.AllowOcclusionQueries 1",
-        "r.Decal.FadeScreenSizeMult 3.5",
-        "r.Decal.StencilSizeThreshold 0.06",
+        "r.Decal.FadeScreenSizeMult 2.0",
+        "r.Decal.StencilSizeThreshold 0.03",
         "r.MinScreenRadiusForDepthPrepass 0.06",
         "r.MinScreenRadiusForLights 0.03",
-        "r.ViewDistanceScale 0.5",
+        "r.ViewDistanceScale 0.65",
         "r.StaticMeshLODDistanceScale 3.0",
         "r.SkeletalMeshLODBias 0",
         "r.SkeletalMeshLODRadiusScale 0.55",
@@ -222,7 +222,7 @@ local function optimize_scene(world, wname, reason)
     end
 
     -- 4. Throttle ONLY non-critical background component ticks
-    --    NEVER throttle camera, SpringArm, CharacterMovement, or floating unit flags so camera pans stay 100% smooth!
+    --    NEVER throttle cameras, SpringArm, CharacterMovement, Niagara VFX, weapon fire, or floating unit flags!
     local comp_rules = {
         AkComponent = 0.06,
         FoleyComponent = 0.06,
@@ -232,9 +232,6 @@ local function optimize_scene(world, wname, reason)
         GearKitComponent = 0.1,
         InteractComponent = 0.1,
         OpenableComponent = 0.1,
-        BP_WeaponFireComponent_C = 0.033,
-        NiagaraComponent = 0.04,
-        CrowdFollowingComponent = 0.05,
         C_WorldframeComponent_C = 0.1,
         FootstepComponent = 0.1,
         BP_AmbientCombatComponent_C = 0.2,
@@ -256,9 +253,8 @@ local function optimize_scene(world, wname, reason)
         end
     end
 
-    -- 5. Throttle idle / background Actor ticks (leave hologram & character preview actors unthrottled!)
+    -- 5. Throttle idle / background Actor ticks (leave cinematic cameras, holograms & preview actors unthrottled!)
     local actor_rules = {
-        BR_Camroid_Cinematic_C = 0.15,
         AIC_Planner_C = 0.2,
         BP_Door_HorizontalSliding_HawksOffice_C = 0.1,
         BP_Door_OTR_Narrow_Horizontal_C = 0.1,
@@ -273,19 +269,6 @@ local function optimize_scene(world, wname, reason)
                     act_n = act_n + 1
                 end)
             end
-        end
-    end
-
-    -- 6. Throttle background GalaxyMap SceneCapture2D in HUB
-    --    (Do NOT deactivate NiagaraComponents — Move radius & tactical ground splines rely on Niagara!)
-    for _, sc in ipairs(FindAllOf("SceneCaptureComponent2D") or {}) do
-        if sc:IsValid() then
-            pcall(function()
-                local fn = sc:GetFullName()
-                if fn:find("BP_GalaxyMap_LocationRenderer", 1, true) then
-                    sc:SetComponentTickInterval(0.05)
-                end
-            end)
         end
     end
 
@@ -331,4 +314,4 @@ LoopAsync(2000, function()
     return false
 end)
 
-log("v1.7 loaded (100% native 800p, fixed hair/limb poses, restored non-Nanite holograms, Medium shading + HalfRes SSS + Capsule Shadows).")
+log("v1.8 loaded (100% native 800p, full-rate VFX/cinematics/holos, indoor spotlight char shadows, denoised SSAO, Medium shading + HalfRes SSS).")

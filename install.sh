@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Star Wars: Zero Company - Steam Deck OLED 90 Hz Optimization Mod Installer (v1.7)
+# Star Wars: Zero Company - Steam Deck OLED 90 Hz Optimization Mod Installer (v1.8)
 # Works standalone via:
 #   curl -fsSL https://raw.githubusercontent.com/leviritchie/zero-company-steam-deck/main/install.sh | bash
 # Or from a local clone / extracted release folder:
@@ -175,7 +175,7 @@ else
 fi
 echo "[OK] Installed Layer 1 (ZZZ_SteamDeck60_P.pak + Engine/DeviceProfiles/Scalability/GameUserSettings)"
 
-# Install Layer 2: SWZC_DeckOptimizer v1.7 + stripped-hook UE4SS runtime
+# Install Layer 2: SWZC_DeckOptimizer v1.8 + stripped-hook UE4SS runtime
 WIN64="$GAME_DIR/SWZeroCompany/Binaries/Win64"
 L2_WIN64="$PAYLOAD_DIR/Layer2_Runtime_Optimizer/GameDir/SWZeroCompany/Binaries/Win64"
 if [ -d "$L2_WIN64" ]; then
@@ -204,7 +204,7 @@ if [ -d "$L2_WIN64" ]; then
       printf '\nSWZC_DeckOptimizer : 1\n' >> "$WIN64/ue4ss/Mods/mods.txt"
     fi
   fi
-  echo "[OK] Installed Layer 2 (SWZC_DeckOptimizer v1.7 + low-overhead UE4SS runtime)"
+  echo "[OK] Installed Layer 2 (SWZC_DeckOptimizer v1.8 + low-overhead UE4SS runtime)"
 fi
 
 # Install & configure Layer 3 (Optional Vulkan Frame Gen): lsfg-vk 2.0.0
@@ -445,7 +445,7 @@ fi
 
 echo ""
 echo "=================================================================="
-echo "INSTALLATION COMPLETE! (v1.7 - Native 800p + Fixed Hair/Holograms + Stylized Character Lighting + lsfg-vk 2x)"
+echo "INSTALLATION COMPLETE! (v1.8 - Native 800p + Full-Rate VFX/Cinematics/Holograms + Stylized Lighting + lsfg-vk 2x)"
 echo ""
 echo "FINAL STEP - In Steam -> Star Wars: Zero Company -> Properties ->"
 echo "General -> Launch Options, set:"
