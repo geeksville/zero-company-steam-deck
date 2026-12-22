@@ -209,7 +209,7 @@ fi
 
 echo ""
 echo "=================================================================="
-echo "INSTALLATION COMPLETE! (v1.5.2 - Native 800p + Proton-Safe FSR4 Frame Gen)"
+echo "INSTALLATION COMPLETE! (v1.5.3 - Native 800p + FSR4 FG Sync + UIMode=1)"
 echo ""
 echo "FINAL STEP - In Steam -> Star Wars: Zero Company -> Properties ->"
 echo "General -> Launch Options, set:"

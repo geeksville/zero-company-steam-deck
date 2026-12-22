@@ -1,7 +1,6 @@
--- SWZC_DeckOptimizer v1.5.2
+-- SWZC_DeckOptimizer v1.5.3
 -- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck OLED (90 Hz).
--- Proton-safe FSR 4 Frame Gen (OverrideSwapChainDX12=0, AllowAsyncWorkloads=0, UIMode=1, AntiLag2=0) at 100% Native 800p,
--- rock-solid GBufferFormat=1 (zero Move crashes), smooth full-rate camera, fixed aiming bounds, one-shot SkyLight + SSAO L1.
+-- FSR 4 Frame Gen with OverrideSwapChainDX12=1 + AllowAsyncWorkloads=0 + UIMode=1 + AntiLag2=0 at 100% Native 800p.
 -- Runs ONLY on map transitions (never runs heavy FindAllOf sweeps during active gameplay -> ZERO periodic hitches!).
 
 local UEHelpers = require("UEHelpers")
@@ -327,4 +326,4 @@ LoopAsync(2000, function()
     return false
 end)
 
-log("v1.5.2 loaded (100% native 800p + Proton-safe FSR4 Frame Gen: Sync FI, Native SwapChain, UIMode=1, AntiLag2=0).")
+log("v1.5.3 loaded (100% native 800p + FSR4 Frame Gen: OverrideSwapChainDX12=1, Sync FI, UIMode=1, AntiLag2=0).")
