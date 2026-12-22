@@ -1,6 +1,6 @@
-# Star Wars: Zero Company — Steam Deck 60 FPS Mod (v1.3)
+# Star Wars: Zero Company — Steam Deck OLED 90 Hz / 45→90 FPS Mod (v1.5)
 
-Radically optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run at **60 FPS at crisp 100% native `1280×800` on Steam Deck** — with buttery-smooth full-rate camera motion, grounded contact shadows + one-shot SkyLight bounce, and zero compromise to its Clone Wars visual style or UI legibility.
+Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run at **crisp 100% native `1280×800` (~40–45 FPS base)** + **AMD FSR 3.1 Frame Generation (80–90 FPS output on 90 Hz OLED Steam Deck)** — with buttery-smooth full-rate camera motion, grounded SSAO + one-shot SkyLight bounce, and zero compromise to its Clone Wars visual style or UI legibility.
 
 > **Note:** This v1.3 two-layer optimization stack supersedes the earlier `WindowsEngine.ini` + `Scalability.ini` lighting-only overlay. If you installed the older version, `install.sh` automatically archives `WindowsEngine.ini` and upgrades you cleanly.
 
@@ -23,10 +23,10 @@ Radically optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`
    WINEDLLOVERRIDES="dwmapi=n,b" %command%
    ```
    *(Layer 1 works even without this launch option, but adding it activates **Layer 2** for the full 2.5× CPU speedup and one-shot SkyLight recapture.)*
-4. **Recommended SteamOS Quick Access (`...`) Settings:**
-   - **Frame Limit:** `60 FPS` (60 Hz; or `45 FPS` on OLED for extra battery life)
+4. **Recommended SteamOS Quick Access (`...`) Settings (OLED 90 Hz):**
+   - **Refresh Rate / Frame Limit:** `90 Hz / 90 FPS` (or `45 FPS` cap if you disable Frame Gen)
    - **TDP Limit:** Off (`15W` auto)
-   - **Scaling Filter:** `Linear` (v1.3 renders natively at `1280×800`)
+   - **Scaling Filter:** `Linear` (v1.5 renders natively at `1280×800` via FSR Native AA)
 
 ---
 

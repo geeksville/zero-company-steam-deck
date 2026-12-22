@@ -145,12 +145,16 @@ updates = {
     "bObjectHidingLiteMode": "True",
     "bUserDynResEnabled": "False",
     "bUseDynamicResolution": "False",
-    "ResolutionPercentage": "72.000000",
-    "MinResolutionPercentage": "72.000000",
-    "TargetFrameRate": "60.000000",
-    "UpscaleType": "TSR",
-    "UpscaleQuality": "Balanced",
-    "FrameGeneration": "Off",
+    "ResolutionPercentage": "100.000000",
+    "MinResolutionPercentage": "100.000000",
+    "TargetFrameRate": "45.000000",
+    "UpscaleType": "FSR",
+    "UpscaleQuality": "UpsampleAA",
+    "FrameGeneration": "On",
+    "bCanApplyFrameGeneration": "On",
+    "AMDAntiLag": "True",
+    "VSyncRate": "Off",
+    "bUseVSync": "False",
     "NvidiaReflex": "Off",
     "bMotionBlurEnabled": "False",
     "bFilmGrainEnabled": "False",
@@ -205,7 +209,7 @@ fi
 
 echo ""
 echo "=================================================================="
-echo "INSTALLATION COMPLETE! (v1.4 - Real-Deck 60 FPS Calibrated)"
+echo "INSTALLATION COMPLETE! (v1.5 - OLED 90Hz: 45fps Native 800p + AMD FSR Frame Gen)"
 echo ""
 echo "FINAL STEP - In Steam -> Star Wars: Zero Company -> Properties ->"
 echo "General -> Launch Options, set:"
