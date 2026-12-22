@@ -173,6 +173,16 @@ local function apply_runtime_cvars(world, is_hub)
         "br.graphics.PerfTelemetryEnabled 0",
         "br.graphics.NaniteTelemetryEnabled 0",
         "br.graphics.VTWatermarkTelemetryEnabled 0",
+        -- Bit Reactor background systems: throttle LOS raycasting, idle camera
+        -- round-robin, object-hiding sweeps and portrait re-rendering to cut CPU/power.
+        "br.BackgroundRayCaster.NumThreads 2",
+        "br.BackgroundRayCaster.MSSleepPerChunk 1",
+        "br.Camera.SuspendIdleCoordinators 1",
+        "br.camera.enableslowtick 1",
+        "br.Camera.BackgroundRefreshHz 15",
+        "br.ObjectHiding.EventDrivenClean 1",
+        "br.npc.Optimizations 1",
+        "br.portraits.renderDelta 0.5",
     }
     for _, c in ipairs(cvars) do
         exec_cvar(world, c)
