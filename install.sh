@@ -145,8 +145,8 @@ updates = {
     "bObjectHidingLiteMode": "True",
     "bUserDynResEnabled": "False",
     "bUseDynamicResolution": "False",
-    "ResolutionPercentage": "100.000000",
-    "MinResolutionPercentage": "85.000000",
+    "ResolutionPercentage": "72.000000",
+    "MinResolutionPercentage": "72.000000",
     "TargetFrameRate": "60.000000",
     "UpscaleType": "TSR",
     "UpscaleQuality": "Balanced",
@@ -205,7 +205,7 @@ fi
 
 echo ""
 echo "=================================================================="
-echo "INSTALLATION COMPLETE! (v1.3 - Native 1280x800, Smooth Camera)"
+echo "INSTALLATION COMPLETE! (v1.4 - Real-Deck 60 FPS Calibrated)"
 echo ""
 echo "FINAL STEP - In Steam -> Star Wars: Zero Company -> Properties ->"
 echo "General -> Launch Options, set:"

@@ -1,6 +1,7 @@
--- SWZC_DeckOptimizer v1.3.1
+-- SWZC_DeckOptimizer v1.4
 -- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck (60 FPS target).
--- Crisp 100% native 1280x800 rendering, full-rate smooth camera/unit movement, one-shot SkyLight recapture + lightweight SSAO.
+-- Real-Deck GPU-calibrated: 72% (922x576) TAAU + Sharpen 0.72 + native 800p UI, 8-bit GBuffer, surgical ambient Niagara culling,
+-- outdoor occlusion query bypass, smooth full-rate camera, fixed aiming bounds, and one-shot SkyLight recapture.
 -- Runs ONLY on map transitions (never runs heavy FindAllOf sweeps during active gameplay -> ZERO periodic hitches!).
 
 local UEHelpers = require("UEHelpers")
@@ -30,7 +31,7 @@ local function exec_cvar(world, cmd)
     end)
 end
 
-local function apply_runtime_cvars(world)
+local function apply_runtime_cvars(world, is_hub)
     local cvars = {
         "r.Nanite 0",
         "r.Nanite.Tessellation 0",
@@ -52,11 +53,12 @@ local function apply_runtime_cvars(world)
         "r.Shadow.MaxNumPointShadowCacheUpdatesPerFrame 0",
         "r.Shadow.MaxNumSpotShadowCacheUpdatesPerFrame 1",
         "r.Shadow.CSM.MaxCascades 1",
-        "r.Shadow.MaxCSMResolution 768",
-        "r.Shadow.MaxResolution 384",
-        "r.Shadow.DistanceScale 0.45",
-        "r.Shadow.RadiusThreshold 0.06",
-        "r.LightMaxDrawDistanceScale 0.55",
+        "r.Shadow.MaxCSMResolution 512",
+        "r.Shadow.MaxResolution 256",
+        "r.Shadow.DistanceScale 0.4",
+        "r.Shadow.RadiusThreshold 0.07",
+        "r.AllowLandscapeShadows 0",
+        "r.LightMaxDrawDistanceScale 0.4",
         "r.VolumetricFog 0",
         "r.VolumetricCloud 0",
         "r.Fog 1",
@@ -65,52 +67,56 @@ local function apply_runtime_cvars(world)
         "r.SkinCache.Mode 0",
         "r.SkinCache.DefaultBehavior 0",
         "r.SceneColorFormat 3",
-        "r.GBufferFormat 1",
-        "r.SeparateTranslucencyScreenPercentage 50",
-        "r.TranslucencyLightingVolumeDim 8",
-        "r.AmbientOcclusionLevels 1",
-        "r.AmbientOcclusionMaxQuality 50",
-        "r.AmbientOcclusion.Denoiser 0",
-        "r.AmbientOcclusionRadiusScale 1.0",
-        "r.AmbientOcclusionStaticFraction 0",
-        "r.BloomQuality 1",
+        "r.GBufferFormat 0",
+        "r.SeparateTranslucency 1",
+        "r.SeparateTranslucencyScreenPercentage 35",
+        "r.TranslucencyLightingVolumeDim 4",
+        "r.AmbientOcclusionLevels 0",
+        "r.BloomQuality 0",
         "r.Bloom.ScreenPercentage 25",
         "r.DepthOfFieldQuality 0",
         "r.MotionBlurQuality 0",
         "r.LensFlareQuality 0",
         "r.SceneColorFringeQuality 0",
         "r.DynamicRes.OperationMode 0",
+        "r.FidelityFX.FSR.Enabled 0",
         "r.AntiAliasingMethod 2",
-        "r.TemporalAA.Upsampling 0",
-        "r.TemporalAA.Quality 1",
-        "r.ScreenPercentage 100",
-        "r.Tonemapper.Sharpen 0.6",
+        "r.TemporalAA.Upsampling 1",
+        "r.TemporalAA.Quality 0",
+        "r.ScreenPercentage 72",
+        "r.Tonemapper.Sharpen 0.72",
         "r.Tonemapper.Quality 2",
-        "r.VRS.Enable 0",
-        "r.VRS.ContrastAdaptiveShading 0",
+        "r.VRS.Enable 1",
+        "r.VRS.ContrastAdaptiveShading 1",
+        "r.VRS.ContrastAdaptiveShading.EdgeThreshold 0.18",
         "Slate.EnableGlobalInvalidation 1",
         "Slate.CopyBackbufferToSlatePostRenderTargets 0",
         "r.EarlyZPass 1",
+        "r.EarlyZPassMovable 0",
         "r.HZBOcclusion 0",
+        "r.AllowOcclusionQueries 1",
+        "r.Decal.FadeScreenSizeMult 5.0",
+        "r.Decal.StencilSizeThreshold 0.08",
         "r.MinScreenRadiusForDepthPrepass 0.06",
-        "r.MinScreenRadiusForLights 0.06",
+        "r.MinScreenRadiusForLights 0.08",
         "r.ViewDistanceScale 0.5",
-        "r.StaticMeshLODDistanceScale 3.0",
+        "r.StaticMeshLODDistanceScale 3.5",
         "r.SkeletalMeshLODBias 0",
         "r.SkeletalMeshLODRadiusScale 0.55",
-        "r.LandscapeLODDistributionScale 0.35",
-        "foliage.DensityScale 0.25",
-        "grass.DensityScale 0.15",
+        "r.LandscapeLODDistributionScale 0.25",
+        "foliage.DensityScale 0.08",
+        "foliage.MinimumScreenSize 0.08",
+        "grass.DensityScale 0.0",
         "r.Streaming.PoolSize 640",
         "r.Streaming.MipBias 0",
         "r.VT.PoolSizeScale 0.3",
-        "r.MaxAnisotropy 4",
-        "r.VT.MaxAnisotropy 4",
+        "r.MaxAnisotropy 2",
+        "r.VT.MaxAnisotropy 2",
         "a.URO.Enable 1",
         "a.URO.ForceAnimRate 2",
         "p.ClothPhysics 0",
         "fx.Niagara.QualityLevel 0",
-        "r.EmitterSpawnRateScale 0.35",
+        "r.EmitterSpawnRateScale 0.25",
         "r.ParticleLightQuality 0",
         "br.graphics.EnableCutdownObjectHiding 1",
         "br.graphics.PerfTelemetryEnabled 0",
@@ -129,7 +135,7 @@ local function optimize_scene(world, wname, reason)
     local is_hub = wname:find("HUB_Root", 1, true) ~= nil
     local is_menu = wname:find("MainMenu", 1, true) ~= nil
 
-    apply_runtime_cvars(world)
+    apply_runtime_cvars(world, is_hub)
     if is_menu then return end
 
     -- 0. One-shot SkyLight recapture on Pass 1 for rich cached ambient sky bounce at 0.0ms ongoing cost
@@ -254,7 +260,25 @@ local function optimize_scene(world, wname, reason)
         end
     end
 
-    -- 6. Throttle background GalaxyMap SceneCapture2D in HUB
+    -- 6. Surgical ambient Niagara culling (kills lamp lens-flare & ambient weather/dust GPU compute/overdraw,
+    --    while keeping 100% of combat VFX, blasters, explosions, holograms, and tactical rings untouched!)
+    local nia_off = 0
+    for _, nc in ipairs(FindAllOf("NiagaraComponent") or {}) do
+        if nc:IsValid() then
+            pcall(function()
+                local fn = nc:GetFullName() or ""
+                if fn:find("NS_LensFlare", 1, true)
+                   or fn:find("BP_FX_ENV_AmbientEffect_", 1, true)
+                   or fn:find("NS_Weather_", 1, true) then
+                    nc:SetVisibility(false, true)
+                    nc:Deactivate()
+                    nia_off = nia_off + 1
+                end
+            end)
+        end
+    end
+
+    -- 7. Throttle background GalaxyMap SceneCapture2D in HUB
     for _, sc in ipairs(FindAllOf("SceneCaptureComponent2D") or {}) do
         if sc:IsValid() then
             pcall(function()
@@ -266,8 +290,8 @@ local function optimize_scene(world, wname, reason)
         end
     end
 
-    log(string.format("%s [%s]: lightDist=%d shTrim=%d skel=%d edOff=%d comp=%d act=%d",
-        reason, is_hub and "HUB" or "MISSION", dist_trim, sh_trim, sk_n, ed_n, comp_n, act_n))
+    log(string.format("%s [%s]: lightDist=%d shTrim=%d skel=%d edOff=%d comp=%d act=%d niaOff=%d",
+        reason, is_hub and "HUB" or "MISSION", dist_trim, sh_trim, sk_n, ed_n, comp_n, act_n, nia_off))
 end
 
 local function check_world_change()
@@ -308,4 +332,4 @@ LoopAsync(2000, function()
     return false
 end)
 
-log("v1.3.1 loaded (native 800p crisp visuals, smooth full-rate camera, fixed aiming bounds, one-shot SkyLight + SSAO L1).")
+log("v1.4 loaded (Real-Deck 60 FPS: 72% TAAU+Sharpen, 8-bit GBuffer, ambient Niagara cull, smooth camera & aiming).")
