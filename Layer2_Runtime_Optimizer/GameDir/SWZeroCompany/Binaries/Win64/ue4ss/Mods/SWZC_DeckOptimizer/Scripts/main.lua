@@ -1,6 +1,7 @@
--- SWZC_DeckOptimizer v1.6
+-- SWZC_DeckOptimizer v1.7
 -- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck OLED (90 Hz).
--- Clean 100% Native 800p (40-45 FPS) + Full-Res Holograms (SeparateTranslucency=100%), designed for Vulkan lsfg-vk 2x Frame Gen.
+-- Fixes hair/limb animation desyncs, restores non-Nanite pre-mission holograms, and upgrades character lighting
+-- (Medium shading + half-res SSS + Capsule Shadows + full character light draw distances) while keeping 100% Native 800p + lsfg-vk 2x.
 -- Runs ONLY on map transitions (never runs heavy FindAllOf sweeps during active gameplay -> ZERO periodic hitches!).
 
 local UEHelpers = require("UEHelpers")
@@ -42,7 +43,7 @@ local function apply_runtime_cvars(world, is_hub)
         "r.DistanceFieldAO 0",
         "r.SSR.Quality 0",
         "r.SkyLight.RealTimeReflectionCapture 0",
-        "r.SkylightIntensityMultiplier 0.95",
+        "r.SkylightIntensityMultiplier 0.72",
         "r.Shadow.Virtual.Enable 0",
         "r.AllowPointLightCubemapShadows 0",
         "r.Shadow.PerObject 0",
@@ -52,17 +53,30 @@ local function apply_runtime_cvars(world, is_hub)
         "r.Shadow.MaxNumPointShadowCacheUpdatesPerFrame 0",
         "r.Shadow.MaxNumSpotShadowCacheUpdatesPerFrame 1",
         "r.Shadow.CSM.MaxCascades 1",
-        "r.Shadow.MaxCSMResolution 512",
+        "r.Shadow.MaxCSMResolution 768",
         "r.Shadow.MaxResolution 256",
-        "r.Shadow.DistanceScale 0.45",
-        "r.Shadow.RadiusThreshold 0.06",
+        "r.Shadow.DistanceScale 0.5",
+        "r.Shadow.RadiusThreshold 0.025",
+        "r.CapsuleShadows 1",
+        "r.CapsuleShadowsFullResolution 0",
+        "r.LightFunctionQuality 1",
         "r.AllowLandscapeShadows 0",
-        "r.LightMaxDrawDistanceScale 0.45",
+        "r.LightMaxDrawDistanceScale 1.0",
         "r.VolumetricFog 0",
         "r.VolumetricCloud 0",
         "r.Fog 1",
         "r.HairStrands.Enable 0",
         "r.HairStrands.Strands 0",
+        "r.Cloth.Enable 0",
+        "r.HologramCaptureRenderPass 1",
+        "r.HologramCaptureUseMainNanitePass 0",
+        "r.HologramCapture.BloomDownsample 2",
+        "r.MaterialQualityLevel 2",
+        "r.SSS.Scale 1",
+        "r.SSS.SampleSet 0",
+        "r.SSS.Quality 0",
+        "r.SSS.HalfRes 1",
+        "r.DetailMode 1",
         "r.SkinCache.Mode 0",
         "r.SkinCache.DefaultBehavior 0",
         "r.SceneColorFormat 3",
@@ -71,9 +85,9 @@ local function apply_runtime_cvars(world, is_hub)
         "r.SeparateTranslucencyScreenPercentage 100",
         "r.TranslucencyLightingVolumeDim 4",
         "r.AmbientOcclusionLevels 1",
-        "r.AmbientOcclusionMaxQuality 50",
+        "r.AmbientOcclusionMaxQuality 65",
         "r.AmbientOcclusion.Denoiser 0",
-        "r.AmbientOcclusionRadiusScale 1.0",
+        "r.AmbientOcclusionRadiusScale 1.2",
         "r.AmbientOcclusionStaticFraction 0",
         "r.BloomQuality 1",
         "r.Bloom.ScreenPercentage 50",
@@ -94,7 +108,7 @@ local function apply_runtime_cvars(world, is_hub)
         "r.VRS.Enable 0",
         "r.VRS.ContrastAdaptiveShading 0",
         "Slate.EnableGlobalInvalidation 1",
-        "Slate.CopyBackbufferToSlatePostRenderTargets 0",
+        "Slate.CopyBackbufferToSlatePostRenderTargets 1",
         "r.EarlyZPass 1",
         "r.EarlyZPassMovable 0",
         "r.HZBOcclusion 0",
@@ -102,7 +116,7 @@ local function apply_runtime_cvars(world, is_hub)
         "r.Decal.FadeScreenSizeMult 3.5",
         "r.Decal.StencilSizeThreshold 0.06",
         "r.MinScreenRadiusForDepthPrepass 0.06",
-        "r.MinScreenRadiusForLights 0.07",
+        "r.MinScreenRadiusForLights 0.03",
         "r.ViewDistanceScale 0.5",
         "r.StaticMeshLODDistanceScale 3.0",
         "r.SkeletalMeshLODBias 0",
@@ -117,7 +131,6 @@ local function apply_runtime_cvars(world, is_hub)
         "r.MaxAnisotropy 4",
         "r.VT.MaxAnisotropy 4",
         "a.URO.Enable 1",
-        "a.URO.ForceAnimRate 2",
         "p.ClothPhysics 0",
         "fx.Niagara.QualityLevel 0",
         "r.EmitterSpawnRateScale 0.35",
@@ -152,22 +165,28 @@ local function optimize_scene(world, wname, reason)
         end
     end
 
-    -- 1. Local light draw distance & small accent shadow trimming
-    --    HUB (indoor): trim shadows only on tiny accent lights (<350cm) to prevent any light bleed through walls.
-    --    Missions (outdoor): trim small local lights (<1000cm) while preserving sun & primary lights.
-    local sh_radius_cutoff = is_hub and 350.0 or 1000.0
+    -- 1. Local light draw distance & tiny accent shadow trimming
+    --    Preserve character key/rim/hero lights and HUB room fill lights so characters never look flat or dark!
+    --    HUB (indoor): trim shadows only on tiny accent lights (<250cm) and leave HUB light draw distances untouched.
+    --    Missions (outdoor): trim small accent shadows (<900cm) while preserving sun, key/hero, and primary lights.
+    local sh_radius_cutoff = is_hub and 250.0 or 900.0
     local dist_trim, sh_trim = 0, 0
     for _, cls in ipairs({"PointLightComponent", "SpotLightComponent"}) do
         for _, l in ipairs(FindAllOf(cls) or {}) do
             if l:IsValid() then
                 pcall(function()
+                    local fl = l:GetFullName():lower()
+                    local is_char_light = fl:find("char", 1, true) or fl:find("hero", 1, true)
+                        or fl:find("key", 1, true) or fl:find("rim", 1, true)
+                        or fl:find("hawk", 1, true) or fl:find("holo", 1, true)
+                        or fl:find("portrait", 1, true) or fl:find("custom", 1, true)
                     local rad = l.AttenuationRadius or 1000.0
-                    if l.MaxDrawDistance == 0 then
-                        l.MaxDrawDistance = math.max(2500.0, rad * 2.5)
-                        l.MaxDistanceFadeRange = 500.0
+                    if (not is_hub) and (not is_char_light) and l.MaxDrawDistance == 0 then
+                        l.MaxDrawDistance = math.max(4000.0, rad * 3.0)
+                        l.MaxDistanceFadeRange = 600.0
                         dist_trim = dist_trim + 1
                     end
-                    if l.CastShadows and rad < sh_radius_cutoff then
+                    if (not is_char_light) and l.CastShadows and rad < sh_radius_cutoff then
                         l:SetCastShadows(false)
                         sh_trim = sh_trim + 1
                     end
@@ -176,16 +195,16 @@ local function optimize_scene(world, wname, reason)
         end
     end
 
-    -- 2. SkeletalMeshComponents: URO (smoothly interpolated by UE) + disable cloth + OnlyTickPoseWhenRendered
-    --    NOTE: Do NOT set bComponentUseFixedSkelBounds=true — fixed bounds cause close-up over-the-shoulder aiming
-    --    cameras to frustum-cull the shooter's body while stepping out of cover!
+    -- 2. SkeletalMeshComponents: Enable safe distance-based URO ONLY.
+    --    NOTE: Do NOT set VisibilityBasedAnimTickOption=3 or runtime bDisableClothSimulation=true —
+    --    forcing VisibilityBasedAnimTickOption=3 causes modular hair/limbs (e.g. Hawks leaning on desk)
+    --    to freeze in their previous pose when standing up, and stops off-screen hologram proxy rigs from updating!
+    --    Cloth is cleanly disabled at startup via p.ClothPhysics=0 + r.Cloth.Enable=0 so hair stays bound to skeleton bones.
     local sk_n = 0
     for _, s in ipairs(FindAllOf("SkeletalMeshComponent") or {}) do
         if s:IsValid() then
             pcall(function()
                 s.bEnableUpdateRateOptimizations = true
-                s.bDisableClothSimulation = true
-                s.VisibilityBasedAnimTickOption = 3
                 sk_n = sk_n + 1
             end)
         end
@@ -209,8 +228,6 @@ local function optimize_scene(world, wname, reason)
         FoleyComponent = 0.06,
         BPC_TauntFXComponent_C = 0.1,
         BPC_ActorBoundsFedSystem_C = 0.1,
-        PhysicalAnimationComponent = 0.05,
-        BP_PhysicalAnimComponent_C = 0.05,
         C_StageSnapping_C = 0.2,
         GearKitComponent = 0.1,
         InteractComponent = 0.1,
@@ -239,18 +256,13 @@ local function optimize_scene(world, wname, reason)
         end
     end
 
-    -- 5. Throttle idle / background Actor ticks
+    -- 5. Throttle idle / background Actor ticks (leave hologram & character preview actors unthrottled!)
     local actor_rules = {
         BR_Camroid_Cinematic_C = 0.15,
         AIC_Planner_C = 0.2,
         BP_Door_HorizontalSliding_HawksOffice_C = 0.1,
         BP_Door_OTR_Narrow_Horizontal_C = 0.1,
         BP_ActorSpawner_C = 0.2,
-        BP_PreviewActor_C = 0.1,
-        BP_Diorama_BindableCharacters_Single_C = 0.1,
-        BP_CustomizationProxyCharacter_C = 0.05,
-        BP_HologramRenderer_C = 0.05,
-        Hologram_Curtain_C = 0.05,
     }
     local act_n = 0
     for cls, iv in pairs(actor_rules) do
@@ -319,4 +331,4 @@ LoopAsync(2000, function()
     return false
 end)
 
-log("v1.6 loaded (100% native 800p, full-res holograms, DX12 FG off for Vulkan lsfg-vk 2x, one-shot SkyLight + SSAO L1).")
+log("v1.7 loaded (100% native 800p, fixed hair/limb poses, restored non-Nanite holograms, Medium shading + HalfRes SSS + Capsule Shadows).")

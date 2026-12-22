@@ -1,6 +1,6 @@
-# Star Wars: Zero Company — Steam Deck OLED 90 Hz Optimization Mod (v1.6)
+# Star Wars: Zero Company — Steam Deck OLED 90 Hz Optimization Mod (v1.7)
 
-Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run smoothly at **crisp 100% native `1280×800` (~40–45 FPS)** on Steam Deck — with full-resolution movement holograms & holographic UI, buttery-smooth full-rate camera motion, grounded SSAO + one-shot SkyLight bounce, and automatic Vulkan-layer **`lsfg-vk 2.0.0`** setup for stutter-free **2× Frame Generation (~80–90 FPS on Steam Deck OLED)** using your Steam copy of **Lossless Scaling**.
+Optimizes **Star Wars: Zero Company** (UE 5.6.1, Steam AppID `2075800`, Build `26445778`) to run smoothly at **crisp 100% native `1280×800` (~40–45 FPS)** on Steam Deck — with full-resolution holograms, stylized Clone Wars character lighting (Medium shading + half-res skin SSS + Capsule Shadows + full character key/rim lights + SSAO + one-shot SkyLight bounce), rock-solid character poses, buttery-smooth camera motion, and automatic Vulkan-layer **`lsfg-vk 2.0.0`** setup for stutter-free **2× Frame Generation (~80–90 FPS on Steam Deck OLED)** using your Steam copy of **Lossless Scaling**.
 
 > **Note:** This two-layer optimization stack supersedes the earlier `WindowsEngine.ini` + `Scalability.ini` lighting-only overlay. If you installed the older version, `install.sh` automatically archives `WindowsEngine.ini` and upgrades you cleanly.
 
@@ -101,7 +101,7 @@ Measured on **i5-11600K** (full 6c/12t + **4c/8t pinned** to match Steam Deck CP
 
 - **Verify Layer 2 loaded under Proton:** Open `<game dir>/SWZeroCompany/Binaries/Win64/ue4ss/UE4SS.log` in Desktop Mode and confirm:
   ```text
-  [SWZC_DeckOptimizer] v1.6 loaded (100% native 800p, full-res holograms, DX12 FG off for Vulkan lsfg-vk 2x, one-shot SkyLight + SSAO L1).
+  [SWZC_DeckOptimizer] v1.7 loaded (100% native 800p, fixed hair/limb poses, restored non-Nanite holograms, Medium shading + HalfRes SSS + Capsule Shadows).
   ```
 - **Need extra GPU / battery headroom on heavy missions?** Edit `r.ScreenPercentage` from `100` to `85` (and `r.TemporalAA.Upsampling` to `1`) in `<game dir>/SWZeroCompany/Binaries/Win64/ue4ss/Mods/SWZC_DeckOptimizer/Scripts/main.lua` (`1088×680` upscaled to `1280×800`, keeping UI 100% native).
 - **Credits:** Uses the open-source [RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) runtime (`MIT` license included in `Layer2_Runtime_Optimizer/.../ue4ss/LICENSE`), packaged in GitHub Releases so the git repository stays lightweight.
