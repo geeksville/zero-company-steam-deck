@@ -1,6 +1,6 @@
--- SWZC_DeckOptimizer v1.5.1
--- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck (OLED 90Hz / 45 FPS Native 800p).
--- Crisp 100% native 1280x800 (40-45 FPS base; pair with 45fps/90Hz cap or lsfg-vk for 90fps),
+-- SWZC_DeckOptimizer v1.5.2
+-- Automatic, zero-hitch runtime CPU & GPU scene optimizer for Star Wars: Zero Company on Steam Deck OLED (90 Hz).
+-- Proton-safe FSR 4 Frame Gen (OverrideSwapChainDX12=0, AllowAsyncWorkloads=0, UIMode=1, AntiLag2=0) at 100% Native 800p,
 -- rock-solid GBufferFormat=1 (zero Move crashes), smooth full-rate camera, fixed aiming bounds, one-shot SkyLight + SSAO L1.
 -- Runs ONLY on map transitions (never runs heavy FindAllOf sweeps during active gameplay -> ZERO periodic hitches!).
 
@@ -83,8 +83,15 @@ local function apply_runtime_cvars(world, is_hub)
         "r.LensFlareQuality 0",
         "r.SceneColorFringeQuality 0",
         "r.DynamicRes.OperationMode 0",
-        "r.FidelityFX.FSR.Enabled 0",
-        "r.FidelityFX.FI.Enabled 0",
+        "r.FidelityFX.FSR.Enabled 1",
+        "r.FidelityFX.FSR.QualityMode 0",
+        "r.FidelityFX.FSR.Sharpness 0.5",
+        "r.FidelityFX.FSR.AdjustMipBias 1",
+        "r.FidelityFX.FI.Enabled 1",
+        "r.FidelityFX.FI.AllowAsyncWorkloads 0",
+        "r.FidelityFX.FI.UIMode 1",
+        "r.FidelityFX.FI.ModifySlateDeltaTime 0",
+        "r.FidelityFX.FI.UpdateGlobalFrameTime 1",
         "r.AMD.AntiLag2 0",
         "r.AntiAliasingMethod 2",
         "r.TemporalAA.Upsampling 0",
@@ -320,4 +327,4 @@ LoopAsync(2000, function()
     return false
 end)
 
-log("v1.5.1 loaded (100% native 800p 40-45fps smooth base, DX12 FSR FI off for zero Gamescope stutter, zero-crash Move & Aim).")
+log("v1.5.2 loaded (100% native 800p + Proton-safe FSR4 Frame Gen: Sync FI, Native SwapChain, UIMode=1, AntiLag2=0).")

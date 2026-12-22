@@ -148,10 +148,10 @@ updates = {
     "ResolutionPercentage": "100.000000",
     "MinResolutionPercentage": "100.000000",
     "TargetFrameRate": "45.000000",
-    "UpscaleType": "TSR",
+    "UpscaleType": "FSR",
     "UpscaleQuality": "UpsampleAA",
-    "FrameGeneration": "Off",
-    "bCanApplyFrameGeneration": "Off",
+    "FrameGeneration": "On",
+    "bCanApplyFrameGeneration": "On",
     "AMDAntiLag": "False",
     "VSyncRate": "Off",
     "bUseVSync": "False",
@@ -209,7 +209,7 @@ fi
 
 echo ""
 echo "=================================================================="
-echo "INSTALLATION COMPLETE! (v1.5.1 - Crisp Native 800p, 45 FPS OLED / lsfg-vk ready)"
+echo "INSTALLATION COMPLETE! (v1.5.2 - Native 800p + Proton-Safe FSR4 Frame Gen)"
 echo ""
 echo "FINAL STEP - In Steam -> Star Wars: Zero Company -> Properties ->"
 echo "General -> Launch Options, set:"
