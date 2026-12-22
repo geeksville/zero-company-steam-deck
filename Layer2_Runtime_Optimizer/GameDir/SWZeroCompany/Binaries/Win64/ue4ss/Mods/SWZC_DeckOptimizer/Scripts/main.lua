@@ -132,13 +132,11 @@ local function apply_runtime_cvars(world, is_hub)
         "r.LensFlareQuality 0",
         "r.SceneColorFringeQuality 0",
         "r.DynamicRes.OperationMode 0",
-        "r.FidelityFX.FSR.Enabled 0",
+        -- Leave upscaler selection (FSR / XeSS / DLSS / TSR), AntiAliasingMethod
+        -- and ScreenPercentage under user/game control so Vela/OptiScaler FSR4
+        -- upscaling works on handhelds like Odin 3.
         "r.FidelityFX.FI.Enabled 0",
         "r.AMD.AntiLag2 0",
-        "r.AntiAliasingMethod 2",
-        "r.TemporalAA.Upsampling 0",
-        "r.TemporalAA.Quality 1",
-        "r.ScreenPercentage 100",
         "r.Tonemapper.Sharpen 0.55",
         "r.Tonemapper.Quality 2",
         "r.VRS.Enable 0",
